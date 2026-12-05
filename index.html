@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>ساعة التقاويم الثلاثة - للباحث محمد بوحميدة</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; background: #111827; color: #f9fafb; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+    .card { background: #1f2937; padding: 24px 32px; border-radius: 14px; max-width: 480px; width: 100%; box-shadow: 0 10px 25px rgba(0,0,0,.4); }
+    .row { margin: 12px 0; font-size: 1.05rem; }
+    .past { color: #38bdf8; font-weight: bold; font-size: 1.3rem; }
+    .ltr-num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>ساعة التقاويم الثلاثة للباحث محمد بوحميدة</h2>
+    <div class="row" id="time"></div>
+    <div class="row" id="gregorian"></div>
+    <div class="row" id="hijri"></div>
+    <div class="row" id="time-travel-calendar">تقويم السفر إلى الماضي: 6.053 مليون سنة في الماضي</div>
+    <div class="row past" id="past-years"></div>
+  </div>
+  <script>
+    const startDate = new Date(2010, 4, 10); // 10 ماي 2010
+    const monthsAr = [
+      'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+      'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+    ];
+
+    function formatGregorianDate(date) {
+      const weekday = new Intl.DateTimeFormat('ar-DZ', {
+        timeZone: 'Africa/Algiers',
+        weekday: 'long'
+      }).format(date);
+
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'Africa/Algiers',
+        year: 'numeric',
+        month: 'numeric',
+        day: 'numeric'
+      }).formatToParts(date);
+
+      const day = Number(parts.find(p => p.type === 'day').value);
+      const month = Number(parts.find(p => p.type === 'month').value);
+      const year = parts.find(p => p.type === 'year').value;
+
+      return `${weekday} ${day} ${monthsAr[month - 1]} ${year}`;
+    }
+
+    function formatHijriDate() {
+      return '25 جمادى الآخرة 1448 هـ';
+    }
+
+    function formatTime24(date) {
+      return new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Africa/Algiers',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).format(date);
+    }
+
+    function formatGroupedNumber(num) {
+      const fixed = num.toFixed(2);
+      const [intPart, decPart] = fixed.split('.');
+      const groupedInt = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+      return `${groupedInt}.${decPart}`;
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('time').textContent =
+        'الوقت: ' + formatTime24(now);
+      document.getElementById('gregorian').textContent =
+        'التقويم الميلادي: ' + formatGregorianDate(now);
+      document.getElementById('hijri').textContent =
+        'التقويم الهجري: ' + formatHijriDate();
+      const diffMs = now - startDate;
+      const diffDays = diffMs / (1000 * 60 * 60 * 24);
+      const yearsBack = diffDays * 1000;
+      document.getElementById('past-years').innerHTML =
+        'العداد اللحظي: <span class="ltr-num">' + formatGroupedNumber(yearsBack) + '</span> سنة';
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+  </script>
+</body>
+</html>
