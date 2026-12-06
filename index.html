@@ -17,14 +17,19 @@
     <div class="row" id="time"></div>
     <div class="row" id="gregorian"></div>
     <div class="row" id="hijri"></div>
-    <div class="row" id="time-travel-calendar">تقويم السفر إلى الماضي: 6.053 مليون سنة في الماضي</div>
+    <div class="row" id="time-travel-calendar"></div>
     <div class="row past" id="past-years"></div>
   </div>
   <script>
-    const startDate = new Date(2010, 4, 10); // 10 ماي 2010
+    // 10 مايو 2010 بتوقيت الجزائر (UTC+1)
+    const startDate = new Date('2010-05-10T00:00:00+01:00');
     const monthsAr = [
       'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
       'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+    ];
+    const hijriMonthsAr = [
+      'محرم', 'صفر', 'ربيع الأول', 'ربيع الآخر', 'جمادى الأولى', 'جمادى الآخرة',
+      'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'
     ];
 
     function formatGregorianDate(date) {
@@ -47,8 +52,29 @@
       return `${weekday} ${day} ${monthsAr[month - 1]} ${year}`;
     }
 
-    function formatHijriDate() {
-      return '25 جمادى الآخرة 1448 هـ';
+    function formatHijriDate(date) {
+      const calendars = ['islamic-umalqura', 'islamic-civil', 'islamic'];
+      for (const cal of calendars) {
+        try {
+          const parts = new Intl.DateTimeFormat(`en-u-ca-${cal}`, {
+            timeZone: 'Africa/Algiers',
+            day: 'numeric',
+            month: 'numeric',
+            year: 'numeric'
+          }).formatToParts(date);
+
+          const day = Number(parts.find(p => p.type === 'day').value);
+          const month = Number(parts.find(p => p.type === 'month').value);
+          const year = parts.find(p => p.type === 'year').value.replace(/\D/g, '');
+
+          if (day && month && year) {
+            return `${day} ${hijriMonthsAr[month - 1]} ${year} هـ`;
+          }
+        } catch (e) {
+          // الانتقال للتقويم الاحتياطي إذا لم يدعم المتصفح التقويم الحالي
+        }
+      }
+      return '';
     }
 
     function formatTime24(date) {
@@ -75,10 +101,16 @@
       document.getElementById('gregorian').textContent =
         'التقويم الميلادي: ' + formatGregorianDate(now);
       document.getElementById('hijri').textContent =
-        'التقويم الهجري: ' + formatHijriDate();
+        'التقويم الهجري: ' + formatHijriDate(now);
+
       const diffMs = now - startDate;
       const diffDays = diffMs / (1000 * 60 * 60 * 24);
       const yearsBack = diffDays * 1000;
+      const millionYearsBack = (Math.floor(diffDays) / 1000).toFixed(3);
+
+      document.getElementById('time-travel-calendar').innerHTML =
+        'تقويم السفر إلى الماضي: <span class="ltr-num">' + millionYearsBack + '</span> مليون سنة في الماضي';
+
       document.getElementById('past-years').innerHTML =
         'العداد اللحظي: <span class="ltr-num">' + formatGroupedNumber(yearsBack) + '</span> سنة';
     }
